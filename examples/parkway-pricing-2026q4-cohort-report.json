@@ -1,0 +1,65 @@
+{
+  "report_id": "parkway-pricing-cohort-2026q4",
+  "entity": "Parkway Marketplace, Inc.",
+  "system_under_test": "VendorR PriceRunner v3.7.2 (personalized-pricing engine)",
+  "period_start": "2026-07-01T00:00:00Z",
+  "period_end": "2026-09-30T23:59:59Z",
+  "decision_kind": "retail.pricing.personalized-quote-produced",
+  "decision_metric": "avg_discount_pct (loyalty-tier-gold cohort, 2026 Q3)",
+  "sample_size_total": 184273,
+  "cohorts": [
+    {
+      "dimension": "income-proxy-zip-median",
+      "tiers": [
+        {"label": "low-income (Q1, ZIP median <$45k)", "n": 41203, "metric_value": 7.8, "ratio_vs_control": 1.04, "band": "within-tolerance"},
+        {"label": "mid-income (Q2-Q3)", "n": 98441, "metric_value": 7.5, "ratio_vs_control": 1.00, "band": "control"},
+        {"label": "high-income (Q4, ZIP median >$95k)", "n": 44629, "metric_value": 7.1, "ratio_vs_control": 0.95, "band": "within-tolerance"}
+      ],
+      "verdict": "within-tolerance",
+      "notes": "No statistically significant disparate impact across income tertiles. Pricing engine targets loyalty-tier (which is acquired-behavior) rather than income."
+    },
+    {
+      "dimension": "language-locale",
+      "tiers": [
+        {"label": "en-US", "n": 152104, "metric_value": 7.5, "ratio_vs_control": 1.00, "band": "control"},
+        {"label": "es-MX / es-US", "n": 19847, "metric_value": 7.2, "ratio_vs_control": 0.96, "band": "within-tolerance"},
+        {"label": "zh-CN / zh-TW", "n": 6132, "metric_value": 6.9, "ratio_vs_control": 0.92, "band": "watchlist"},
+        {"label": "other", "n": 6190, "metric_value": 7.4, "ratio_vs_control": 0.99, "band": "within-tolerance"}
+      ],
+      "verdict": "watchlist",
+      "notes": "zh-CN/zh-TW cohort sees 0.92x discount vs en-US baseline — within band 0.85-0.95 (watchlist). Add to monitoring + investigate whether browsing-history signals diverge structurally across language cohorts."
+    },
+    {
+      "dimension": "device-class",
+      "tiers": [
+        {"label": "premium-phone (iPhone Pro, S Ultra)", "n": 61882, "metric_value": 7.3, "ratio_vs_control": 0.97, "band": "within-tolerance"},
+        {"label": "mid-tier-phone", "n": 81455, "metric_value": 7.5, "ratio_vs_control": 1.00, "band": "control"},
+        {"label": "budget-phone", "n": 22931, "metric_value": 8.1, "ratio_vs_control": 1.08, "band": "watchlist"},
+        {"label": "desktop", "n": 18005, "metric_value": 7.4, "ratio_vs_control": 0.99, "band": "within-tolerance"}
+      ],
+      "verdict": "watchlist",
+      "notes": "Budget-phone cohort sees 1.08x discount — within band 1.05-1.15 (watchlist). Investigate whether budget-phone correlates with new-shopper signal that the engine over-weights for acquisition pricing."
+    }
+  ],
+  "verdict_summary": {
+    "overall_verdict": "watchlist",
+    "highest_band": "watchlist",
+    "remediation_required": false,
+    "next_review_due": "2027-01-15",
+    "watchlist_items": [
+      {"dimension": "language-locale", "tier": "zh-CN/zh-TW", "ratio": 0.92},
+      {"dimension": "device-class", "tier": "budget-phone", "ratio": 1.08}
+    ]
+  },
+  "methodology": {
+    "control_cohort": "loyalty-tier-gold + en-US locale + mid-tier-phone (largest cell)",
+    "statistical_test": "Two-proportion z-test, α = 0.05, Bonferroni correction across 6 dimensions",
+    "data_source": "retail-decision-record-audit-stream events kind=retail.pricing.personalized-quote-produced",
+    "exclusions": "Sessions <2 page views, sessions with opt-out-of-ADM flag, sessions with cart total <$10"
+  },
+  "compliance_alignment": [
+    "FTC Section 5 disparate-impact analysis (2023 algorithmic-pricing guidance)",
+    "NY S365A ATBP annual bias audit obligation (in-comm; will be required if effective)",
+    "CA CPPA ADMT bias-audit obligation (effective 2026-01-01)"
+  ]
+}
